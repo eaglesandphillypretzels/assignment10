@@ -235,7 +235,7 @@ def test_bulk_operations(db_session):
     Test bulk inserting multiple users at once (marked slow).
     Use --run-slow to enable this test.
     """
-    users_data = [create_fake_user() for _ in range(10)]
+    users_data = [hashed_fake_user() for _ in range(10)]
     users = [User(**data) for data in users_data]
     db_session.bulk_save_objects(users)
     db_session.commit()
