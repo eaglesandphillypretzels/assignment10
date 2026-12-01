@@ -10,7 +10,7 @@ from jose import JWTError, jwt
 from pydantic import ValidationError
 
 from app.schemas.base import UserCreate
-from app.schemas.user import UserResponse, Token
+from app.schemas.user import UserRead, Token
 from app.database import Base
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -120,7 +120,7 @@ class User(Base):
         db.commit()
 
         # Create token response using Pydantic models
-        user_response = UserResponse.model_validate(user)
+        user_response = UserRead.model_validate(user)
         token_response = Token(
             access_token=cls.create_access_token({"sub": str(user.id)}),
             token_type="bearer",
