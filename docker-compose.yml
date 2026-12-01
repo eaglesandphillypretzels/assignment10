@@ -3,7 +3,7 @@ version: '3.8'
 services:
   web:
     build: .
-    container_name: fastapi_calculator
+    container_name: fastapi_calculator_10
     ports:
       - "8000:8000"
     volumes:
@@ -22,7 +22,7 @@ services:
 
   db:
     image: postgres
-    container_name: postgres_db
+    container_name: postgres_db_10
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -32,7 +32,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
@@ -43,7 +43,7 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4
-    container_name: pgadmin
+    container_name: pgadmin_10
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@example.com
       PGADMIN_DEFAULT_PASSWORD: admin
