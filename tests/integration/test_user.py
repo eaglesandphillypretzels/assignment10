@@ -12,10 +12,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from app.models.user import User
-from tests.conftest import create_fake_user, managed_db_session
+from tests.conftest import create_fake_user, managed_db_session, hashed_fake_user
 
 # Use the logger configured in conftest.py
 logger = logging.getLogger(__name__)
+
+TEST_PASSWORD_HASH = User.hash_password("TestPass123")
 
 # ======================================================================================
 # Basic Connection & Session Tests
@@ -68,7 +70,7 @@ def test_session_handling(db_session):
         last_name="User",
         email="test1@example.com",
         username="testuser1",
-        password="password123"
+        password_hash=TEST_PASSWORD_HASH
     )
     db_session.add(user1)
     db_session.commit()
@@ -84,7 +86,7 @@ def test_session_handling(db_session):
             last_name="User",
             email="test1@example.com",  # Duplicate
             username="testuser2",
-            password="password456"
+            password_hash=TEST_PASSWORD_HASH
         )
         db_session.add(user2)
         db_session.commit()
@@ -102,7 +104,7 @@ def test_session_handling(db_session):
         last_name="User",
         email="test3@example.com",
         username="testuser3",
-        password="password789"
+        password_hash=TEST_PASSWORD_HASH
     )
     db_session.add(user3)
     db_session.commit()
@@ -127,7 +129,7 @@ def test_create_user_with_faker(db_session):
     """
     Create a single user using Faker-generated data and verify it was saved.
     """
-    user_data = create_fake_user()
+    user_data = hashed_fake_user()
     logger.info(f"Creating user with data: {user_data}")
     
     user = User(**user_data)
@@ -146,7 +148,7 @@ def test_create_multiple_users(db_session):
     """
     users = []
     for _ in range(3):
-        user_data = create_fake_user()
+        user_data = hashed_fake_user()
         user = User(**user_data)
         users.append(user)
         db_session.add(user)
@@ -191,7 +193,7 @@ def test_transaction_rollback(db_session):
     initial_count = db_session.query(User).count()
     
     try:
-        user_data = create_fake_user()
+        user_data = hashed_fake_user()
         user = User(**user_data)
         db_session.add(user)
         # Force an error to trigger rollback
@@ -250,12 +252,12 @@ def test_unique_email_constraint(db_session):
     """
     Create two users with the same email and expect an IntegrityError.
     """
-    first_user_data = create_fake_user()
+    first_user_data = hashed_fake_user()
     first_user = User(**first_user_data)
     db_session.add(first_user)
     db_session.commit()
     
-    second_user_data = create_fake_user()
+    second_user_data = hashed_fake_user()
     second_user_data["email"] = first_user_data["email"]  # Force a duplicate email
     second_user = User(**second_user_data)
     db_session.add(second_user)
@@ -269,12 +271,12 @@ def test_unique_username_constraint(db_session):
     """
     Create two users with the same username and expect an IntegrityError.
     """
-    first_user_data = create_fake_user()
+    first_user_data = hashed_fake_user()
     first_user = User(**first_user_data)
     db_session.add(first_user)
     db_session.commit()
     
-    second_user_data = create_fake_user()
+    second_user_data = hashed_fake_user()
     second_user_data["username"] = first_user_data["username"]  # Force a duplicate username
     second_user = User(**second_user_data)
     db_session.add(second_user)
@@ -298,7 +300,7 @@ def test_user_persistence_after_constraint(db_session):
         "last_name": "User",
         "email": "first@example.com",
         "username": "firstuser",
-        "password": "password123"
+        "password_hash": TEST_PASSWORD_HASH
     }
     initial_user = User(**initial_user_data)
     db_session.add(initial_user)
@@ -311,7 +313,7 @@ def test_user_persistence_after_constraint(db_session):
             last_name="User",
             email="first@example.com",  # Duplicate
             username="seconduser",
-            password="password456"
+            password_hash=TEST_PASSWORD_HASH
         )
         db_session.add(duplicate_user)
         db_session.commit()

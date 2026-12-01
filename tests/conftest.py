@@ -58,6 +58,12 @@ def create_fake_user() -> Dict[str, str]:
         "password": fake.password(length=12)
     }
 
+def hashed_fake_user() -> Dict[str, str]:
+    data = create_fake_user()
+    plain = data.pop("password")
+    data["password_hash"] = User.hash_password(plain)
+    return data
+
 @contextmanager
 def managed_db_session():
     """
@@ -163,6 +169,12 @@ def db_session(request) -> Generator[Session, None, None]:
 # ======================================================================================
 # Test Data Fixtures
 # ======================================================================================
+def hashed_fake_user() -> Dict[str, str]:
+    data = create_fake_user()
+    plain = data.pop("password")
+    data["password_hash"] = User.hash_password(plain)
+    return data
+
 @pytest.fixture
 def fake_user_data() -> Dict[str, str]:
     """Provide a dictionary of fake user data."""
@@ -173,7 +185,7 @@ def test_user(db_session: Session) -> User:
     """
     Create and return a single test user.
     """
-    user_data = create_fake_user()
+    user_data = hashed_fake_user()
     user = User(**user_data)
     db_session.add(user)
     db_session.commit()
@@ -198,7 +210,7 @@ def seed_users(db_session: Session, request) -> List[User]:
 
     users = []
     for _ in range(num_users):
-        user_data = create_fake_user()
+        user_data = hashed_fake_user()
         user = User(**user_data)
         users.append(user)
         db_session.add(user)
