@@ -138,7 +138,7 @@ def test_create_user_with_faker(db_session):
     db_session.refresh(user)  # Refresh populates fields like user.id
     
     assert user.id is not None
-    assert user.email == user_data["email"]
+    assert getattr(user, "email") == user_data["email"]
     logger.info(f"Successfully created user with ID: {user.id}")
 
 

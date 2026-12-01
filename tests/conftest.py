@@ -169,12 +169,6 @@ def db_session(request) -> Generator[Session, None, None]:
 # ======================================================================================
 # Test Data Fixtures
 # ======================================================================================
-def hashed_fake_user() -> Dict[str, str]:
-    data = create_fake_user()
-    plain = data.pop("password")
-    data["password_hash"] = User.hash_password(plain)
-    return data
-
 @pytest.fixture
 def fake_user_data() -> Dict[str, str]:
     """Provide a dictionary of fake user data."""
