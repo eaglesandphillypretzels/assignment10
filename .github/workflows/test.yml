@@ -54,8 +54,8 @@ jobs:
           source venv/bin/activate
           
           # 1) Unit tests
-          pytest tests/unit/ --cov=src --junitxml=test-results/junit.xml
-          
+          pytest tests/unit/ --junitxml=test-results/junit.xml
+
           # 2) Integration tests
           pytest tests/integration/
           
@@ -101,6 +101,6 @@ jobs:
           tags: |
             badgirljoyjoy/601_module10:latest
             badgirljoyjoy/601_module10:${{ github.sha }}
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           cache-from: type=registry,ref=badgirljoyjoy/601_module10:cache
           cache-to: type=inline,mode=max
