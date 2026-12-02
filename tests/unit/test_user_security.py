@@ -3,6 +3,7 @@ from app.schemas.base import UserCreate
 from app.schemas.user import UserRead
 
 from pydantic import ValidationError
+import pytest
 
 from uuid import uuid4
 from datetime import datetime
@@ -57,3 +58,22 @@ def test_user_read_omits_password_hash():
     data = user_read.model_dump()
     assert "password_hash" not in data
 
+def test_user_create_rejects_invalid_email():
+    with pytest.raises(ValidationError):
+        UserCreate(
+            first_name="Test",
+            last_name="User",
+            email="not-an-email",
+            username="testuser",
+            password="SecurePass123",
+        )
+
+def test_user_create_rejects_short_password():
+    with pytest.raises(ValidationError):
+        UserCreate(
+            first_name="Test",
+            last_name="User",
+            email="test@example.com",
+            username="testuser",
+            password="d0ggy",
+        )
