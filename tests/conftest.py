@@ -112,23 +112,16 @@ class ServerStartupError(Exception):
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_database(request):
     """
-    Initialize the test database once per session:
-    - Drop all existing tables to ensure a clean state.
-    - Create all tables based on the current models.
-    - Optionally initialize the database with seed data.
-    After tests, drop all tables unless --preserve-db is set.
+    Initialize the test database once per session.
     """
     logger.info("Setting up test database...")
 
-    # Drop all tables to ensure a clean slate
     Base.metadata.drop_all(bind=test_engine)
     logger.info("Dropped all existing tables.")
 
-    # Create all tables
     Base.metadata.create_all(bind=test_engine)
     logger.info("Created all tables based on models.")
 
-    # Initialize the database (e.g., run migrations or seed data)
     init_db()
     logger.info("Initialized the test database with initial data.")
 
@@ -291,9 +284,6 @@ def page(browser_context: Browser):
 # Pytest Command-Line Options and Test Collection
 # ======================================================================================
 def pytest_addoption(parser):
-    """
-    Add command line options like --preserve-db or --run-slow, if needed.
-    """
     parser.addoption(
         "--preserve-db",
         action="store_true",
@@ -306,16 +296,6 @@ def pytest_addoption(parser):
         default=False,
         help="Run tests marked as slow"
     )
-
-def pytest_collection_modifyitems(config, items):
-    """
-    Automatically skip slow tests unless --run-slow is specified.
-    """
-    if not config.getoption("--run-slow"):
-        skip_slow = pytest.mark.skip(reason="use --run-slow to run")
-        for item in items:
-            if "slow" in item.keywords:
-                item.add_marker(skip_slow)
 
 # ======================================================================================
 # How to Use This File
