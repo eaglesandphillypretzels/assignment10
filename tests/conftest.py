@@ -215,23 +215,26 @@ def fastapi_server():
     Start and manage a FastAPI test server, if needed for integration tests.
     """
     server_url = 'http://127.0.0.1:8000/'
+    log_path = "server.log"
     logger.info("Starting test server...")
 
+    log_file = open(log_path, "w")
+    process = subprocess.Popen(
+        ['python', 'main.py'],
+        stdout=log_file,
+        stderr=subprocess.STDOUT
+    )
     try:
-        process = subprocess.Popen(
-            ['python', 'main.py'],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL
-        )
         if not wait_for_server(server_url, timeout=30):
-            raise ServerStartupError("Failed to start test server")
+            log_file.flush()
+            with open(log_path) as f:
+                server_output = f.read()
+            raise ServerStartupError(
+                f"Failed to start test server. Server output:\n{server_output}"
+            )
 
         logger.info("Test server started successfully.")
         yield  # Run all tests that depend on this fixture
-
-    except Exception as e:
-        logger.error(f"Server error: {str(e)}")
-        raise
     finally:
         logger.info("Terminating test server...")
         process.terminate()
@@ -241,6 +244,7 @@ def fastapi_server():
         except subprocess.TimeoutExpired:
             logger.warning("Test server did not terminate in time; killing it.")
             process.kill()
+        log_file.close()
 
 # ======================================================================================
 # Browser and Page Fixtures (Optional)

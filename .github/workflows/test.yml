@@ -39,8 +39,16 @@ jobs:
           source venv/bin/activate
           pip install --upgrade pip
           pip install -r requirements.txt
-          playwright install  # if you use Playwright for e2e tests
+          playwright install --with-deps chromium 
+        # if you use Playwright for e2e tests
       
+      - name: Debug server start
+        env:
+          DATABASE_URL: postgresql://user:password@localhost:5432/mytestdb
+        run: |
+          source venv/bin/activate
+          timeout 10 python3 main.py || true
+
       - name: Run tests
         env:
           DATABASE_URL: postgresql://user:password@localhost:5432/mytestdb
@@ -55,6 +63,9 @@ jobs:
           
           # 3) E2E or other tests
           pytest tests/e2e/ -v
+      - name: Show server log on failure
+        if: failure()
+        run: cat server.log || true
 
   security:
     needs: test
