@@ -1,0 +1,12 @@
+venv/
+depvenv/
+.git/
+.github/
+__pycache__/
+*.pyc
+htmlcov/
+.pytest_cache/
+test-results/
+server.log
+trivy.json
+.env
