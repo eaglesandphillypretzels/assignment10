@@ -5,6 +5,7 @@ from uuid import UUID
 import pydantic_core
 from sqlalchemy.exc import IntegrityError
 from app.models.user import User
+from pydantic import ValidationError
 
 def test_password_hashing(db_session, fake_user_data):
     """Test password hashing and verification functionality"""
@@ -194,3 +195,15 @@ def test_missing_password_registration(db_session):
     # Adjust the expected error message
     with pytest.raises(ValueError, match="Password must be at least 6 characters long"):
         User.register(db_session, test_data)
+
+def test_register_rejects_invalid_email(db_session):
+    user_data = {
+        "first_name": "Test",
+        "last_name": "User",
+        "email": "not-an-email",
+        "username": "bademailuser",
+        "password": "TestPass123",
+    }
+    with pytest.raises(ValueError):
+        User.register(db_session, user_data)
+    assert db_session.query(User).count() == 0 
