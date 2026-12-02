@@ -75,5 +75,5 @@ def test_user_create_rejects_short_password():
             last_name="User",
             email="test@example.com",
             username="testuser",
-            password="d0ggy",
+            password="d0ggy", 
         )
